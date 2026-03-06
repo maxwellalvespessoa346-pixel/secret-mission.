@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Missões Secretas</title>
+
+<style>
+
+body{
+background:#0a0a0a;
+color:#00ff9c;
+font-family:monospace;
+text-align:center;
+padding-top:80px;
+overflow:hidden;
+}
+
+input,button{
+padding:10px;
+font-size:16px;
+margin:5px;
+}
+
+#game{display:none;}
+
+#mensagem{
+margin-top:30px;
+font-size:20px;
+}
+
+#botaoFugitivo{position:absolute;}
+
+#ajuda{
+margin-top:20px;
+padding:10px;
+border:1px solid #00ff9c;
+display:none;
+}
+
+.letras button{
+margin:3px;
+padding:8px;
+}
+
+#final{
+text-align:center;
+color:white;
+}
+
+#titulo{
+font-size:60px;
+margin-top:50px;
+}
+
+#fotoFinal{
+width:320px;
+margin-top:40px;
+opacity:0;
+transition:2s;
+border-radius:15px;
+}
+
+#mensagemFinal{
+margin-top:30px;
+font-size:24px;
+opacity:0;
+}
+
+#confete{
+position:fixed;
+top:0;
+left:0;
+pointer-events:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>🔒 Sistema Secreto</h2>
+
+<div id="login">
+<p>Digite a senha</p>
+<input type="password" id="senha">
+<button onclick="entrar()">Entrar</button>
+</div>
+
+<div id="game">
+
+<h3 id="contador"></h3>
+
+<div id="explicacao"></div>
+
+<div id="missao"></div>
+
+<div id="mensagem"></div>
+
+<div id="ajuda">
+Caso precise de ajuda,<br>
+falar com o administrador
+</div>
+
+</div>
+
+<audio id="tensao" loop>
+<source src="https://www.soundjay.com/misc/sounds/suspense-music-1.mp3">
+</audio>
+
+<audio id="vitoria">
+<source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3">
+</audio>
+
+<script>
+
+let numeroSecreto=Math.floor(Math.random()*10)+1;
+let cliques=0;
+let intervaloBotao;
+
+function entrar(){
+
+let senha=document.getElementById("senha").value;
+
+if(senha==="aniversario"){
+
+document.getElementById("login").style.display="none";
+document.getElementById("game").style.display="block";
+
+document.getElementById("tensao").play();
+
+iniciar();
+
+}else{
+
+alert("Senha incorreta");
+
+}
+
+}
+
+function iniciar(){
+
+const hoje=new Date();
+const aniversario=new Date("2026-03-13");
+
+let dias = 7
+
+document.getElementById("contador").innerText="Faltam "+dias+" dias";
+
+let area=document.getElementById("missao");
+let explicacao=document.getElementById("explicacao");
+
+if(dias==7){
+
+explicacao.innerHTML=`
+Bem-vinda ao sistema secreto.<br><br>
+Todos os dias aparecerá um desafio diferente.<br>
+Se você completar o desafio desbloqueia uma mensagem.<br><br>
+Boa sorte.
+`;
+
+area.innerHTML=`
+<h3>Missão 1</h3>
+<p>Adivinhe o número de 1 a 10</p>
+<input id="palpite">
+<button onclick="jogoNumero()">Tentar</button>
+`;
+
+}
+
+else if(dias==6){
+
+area.innerHTML=`
+<h3>Missão 2</h3>
+<p>Clique no botão 10 vezes</p>
+<button id="botaoFugitivo" onclick="contadorClique()">Clique</button>
+`;
+
+moverBotao();
+
+}
+
+else if(dias==5){
+
+iniciarForca();
+
+}
+
+else if(dias==4){
+
+area.innerHTML=`
+<h3>Missão 4</h3>
+<p>Qual é seu nome completo? (de trás pra frente)</p>
+<input id="quiz">
+<button onclick="quiz()">Responder</button>
+`;
+
+}
+
+else if(dias==3){
+
+area.innerHTML=`
+<h3>Missão 5</h3>
+<p>Resolva: 4 + 6 + 8 - 4 + (3*3) + 2 - 6 </p>
+<input id="math">
+<button onclick="math()">Responder</button>
+`;
+
+}
+
+else if(dias==2){
+
+area.innerHTML=`
+<h3>Missão 6</h3>
+<p>Digite o nome de um dorama. (dica: O melhor )</p>
+<input id="palavra">
+<button onclick="senha()">Enviar</button>
+`;
+
+}
+
+else if(dias==1){
+
+document.getElementById("ajuda").style.display="block";
+
+area.innerHTML=`
+<h3>Missão Final</h3>
+<p>Digite o código de 8 dígitos</p>
+<input id="codigo" maxlength="8">
+<button onclick="final()">Enviar</button>
+`;
+
+}
+
+else if(dias<=0){
+
+document.getElementById("tensao").pause();
+
+area.innerHTML=`
+<div id="final">
+<h1 id="titulo"></h1>
+<canvas id="confete"></canvas>
+<img id="fotoFinal" src="foto.jpg">
+<p id="mensagemFinal"></p>
+</div>
+`;
+
+animarTitulo();
+iniciarConfete();
+mostrarFoto();
+fraseFinal();
+
+}
+
+}
+
+function jogoNumero(){
+
+let palpite=document.getElementById("palpite").value;
+
+if(palpite==numeroSecreto){
+mostrarMensagem();
+}else{
+alert("Tente novamente");
+}
+
+}
+
+function contadorClique(){
+
+cliques++;
+
+if(cliques>=10){
+clearInterval(intervaloBotao);
+mostrarMensagem();
+}
+
+}
+
+function moverBotao(){
+
+intervaloBotao=setInterval(()=>{
+
+let btn=document.getElementById("botaoFugitivo");
+
+if(btn){
+btn.style.left=Math.random()*80+"%";
+btn.style.top=Math.random()*80+"%";
+}
+
+},700);
+
+}
+
+function iniciarForca(){
+
+let palavra="LINDA";
+let exibicao="_ _ _ _ _";
+let tentativas=6;
+
+let area=document.getElementById("missao");
+
+area.innerHTML=`
+<h3>Missão 3 - Forca</h3>
+<p id="palavra">${exibicao}</p>
+<p id="tentativas">Tentativas: ${tentativas}</p>
+<div class="letras"></div>
+`;
+
+let letras="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+let container=document.querySelector(".letras");
+
+letras.forEach(l=>{
+
+let btn=document.createElement("button");
+btn.innerText=l;
+
+btn.onclick=function(){
+
+btn.disabled=true;
+
+if(palavra.includes(l)){
+
+let atual=document.getElementById("palavra").innerText.split(" ");
+for(let i=0;i<palavra.length;i++){
+if(palavra[i]==l){
+atual[i]=l;
+}
+}
+
+document.getElementById("palavra").innerText=atual.join(" ");
+
+if(!atual.includes("_")){
+mostrarMensagem();
+}
+
+}else{
+
+tentativas--;
+document.getElementById("tentativas").innerText="Tentativas: "+tentativas;
+
+if(tentativas==0){
+alert("Você perdeu");
+}
+
+}
+
+};
+
+container.appendChild(btn);
+
+});
+
+}
+
+function quiz(){
+
+let r=document.getElementById("quiz").value.toLowerCase();
+
+if(r=="arierref adiemla ed semog nylleve"){
+mostrarMensagem();
+}else{
+alert("Errado");
+}
+
+}
+
+function math(){
+
+let r=document.getElementById("math").value;
+
+if(r==19){
+mostrarMensagem();
+}else{
+alert("Errado");
+}
+
+}
+
+function senha(){
+
+let r=document.getElementById("palavra").value;
+
+if(r=="pousando no amor"){
+mostrarMensagem();
+}else{
+alert("Errado");
+}
+
+}
+
+function final(){
+
+let r=document.getElementById("codigo").value;
+
+if(r=="13032007"){
+mostrarMensagem();
+}else{
+alert("Código incorreto");
+}
+
+}
+
+function mostrarMensagem(){
+
+document.getElementById("tensao").pause();
+document.getElementById("vitoria").play();
+
+const hoje=new Date();
+const aniversario=new Date("2026-03-13");
+
+let dias = 7
+
+let mensagens={
+
+7:"Missão concluída! Esse foi só o começo... fácil ne? amanhã tem mais 👀",
+
+6:"Muito bem! Você conseguiu pegar o botão fugitivo. Esse foi um pouco mai dificil ne? agora so aguardar...",
+
+5:"Olha so que coincidência! a palvra sorteada pra esse jogo combina perfeitamente com você!",
+
+4:"Essa foi um pouco chatinha de digitar ne? mas você esta indo muito bem.",
+
+3:"UAU! parabens por ter acertado essa conta extremamente dificil, como você consegue?",
+
+2:"Ainda bem que você tem bom gosto. ALGO ESPECIAL ESTAR POR VIR!",
+
+1:"Acesso liberado para o meu coraç... quer dizer, para a proxima fase",
+
+0:"Parabéns! Hoje é o grande dia."
+
+};
+
+document.getElementById("mensagem").innerHTML=mensagens[dias] || "Missão concluída!";
+
+}
+
+function animarTitulo(){
+
+let texto="🎉 FELIZ ANIVERSÁRIO 🎉";
+let i=0;
+
+let intervalo=setInterval(()=>{
+
+document.getElementById("titulo").innerHTML+=texto[i];
+i++;
+
+if(i>=texto.length){
+clearInterval(intervalo);
+}
+
+},80);
+
+}
+
+function mostrarFoto(){
+
+setTimeout(()=>{
+document.getElementById("fotoFinal").style.opacity=1;
+},2000);
+
+}
+
+function fraseFinal(){
+
+let frase="Esse pequeno jogo foi só uma forma diferente de te desejar parabens e dizer o quanto você é especial para mim.❤️";
+let i=0;
+
+setTimeout(()=>{
+
+document.getElementById("mensagemFinal").style.opacity=1;
+
+let intervalo=setInterval(()=>{
+
+document.getElementById("mensagemFinal").innerHTML+=frase[i];
+i++;
+
+if(i>=frase.length){
+clearInterval(intervalo);
+}
+
+},60);
+
+},4000);
+
+}
+
+function iniciarConfete(){
+
+const canvas=document.getElementById("confete");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let confetes=[];
+
+for(let i=0;i<150;i++){
+
+confetes.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*6+2
+});
+
+}
+
+function desenhar(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="red";
+
+confetes.forEach(c=>{
+
+ctx.beginPath();
+ctx.arc(c.x,c.y,c.r,0,Math.PI*2);
+ctx.fill();
+
+c.y+=2;
+
+if(c.y>canvas.height){
+c.y=0;
+}
+
+});
+
+requestAnimationFrame(desenhar);
+
+}
+
+desenhar();
+
+}
+
+</script>
+
+</body>
+</html>
